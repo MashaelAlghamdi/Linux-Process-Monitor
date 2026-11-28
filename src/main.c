@@ -1,12 +1,4 @@
-/*
- * main.c - ties everything together and runs the refresh loop.
- * every refresh: collect (Task 1) -> calculate (Task 2) -> show (Task 3)
- *
- * usage: procmon [-d SECONDS] [-n COUNT] [-b]
- *   -d  seconds between refreshes, 0.1 to 60 (default 2)
- *   -n  quit after this many refreshes (default: until q / Ctrl+C)
- *   -b  plain text instead of the full-screen view
- */
+/* main.c - ties everything together and runs the refresh loop */
 #define _POSIX_C_SOURCE 200809L
 #include "collector.h"
 #include "error_handler.h"
@@ -52,7 +44,11 @@ static void draw(App *a) {
         ui_render(stdout, &a->ui, &a->summary, a->rows, (size_t)a->cur_n,
                   a->cur_n + 8, 120, 0);
         if (a->cur_n == MAX_PROCS) {
-            printf("\nnote: the list is full, only the first %d programs are shown", MAX_PROCS);
+            if (a->summary.total_running > 0)
+                printf("\nnote: list is full, showing first %d of about %d processes",
+                       MAX_PROCS, a->summary.total_running);
+            else
+                printf("\nnote: list is full, showing first %d processes", MAX_PROCS);
         }
         printf("\n");
     } else {

@@ -82,15 +82,20 @@ int parse_process_status(const char *text, Process *out) {
     return got_uid ? 0 : -1;
 }
 
-/* Parses total and idle CPU ticks from the "cpu" line. */
+/* Parses total and idle CPU ticks from the "cpu" line.
+ * Line format: cpu user nice system idle iowait irq softirq steal guest guest_nice
+ * Total uses only the first 8 numbers. guest and guest_nice (numbers 9 and 10)
+ * are skipped because the kernel already counts them inside user and nice,
+ * so adding them again would count that time twice. */
 int parse_system_stat(const char *text, SystemInfo *out) {
     if (!text || !out || strncmp(text, "cpu ", 4) != 0) return -1;
     unsigned long long v[10] = {0};
     int count = sscanf(text + 4, "%llu %llu %llu %llu %llu %llu %llu %llu %llu %llu",
         &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9]);
     if (count < 4) return -1;
+    int used = count < 8 ? count : 8;   /* never add guest or guest_nice */
     unsigned long long total = 0;
-    for (int i = 0; i < count; ++i) {
+    for (int i = 0; i < used; ++i) {
         if (ULLONG_MAX - total < v[i]) return -1;
         total += v[i];
     }

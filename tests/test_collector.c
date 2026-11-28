@@ -18,7 +18,18 @@ static void parser_tests(void) {
     assert(p.uid == 1000 && p.rss_kb == 2048);
     SystemInfo s = {0};
     assert(parse_system_stat("cpu  10 20 30 40 50 60 70 80 90 100\n", &s) == 0);
-    assert(s.total_cpu_ticks == 550 && s.idle_cpu_ticks == 90);
+    /* total = first 8 numbers only (10+20+...+80 = 360); guest 90 and guest_nice 100 are
+     * already inside user and nice, so they are not added again. idle = idle + iowait = 90 */
+    assert(s.total_cpu_ticks == 360 && s.idle_cpu_ticks == 90);
+    /* changing only guest and guest_nice must not change the total */
+    assert(parse_system_stat("cpu  10 20 30 40 50 60 70 80 5000 7000\n", &s) == 0);
+    assert(s.total_cpu_ticks == 360 && s.idle_cpu_ticks == 90);
+    /* older kernels print only 4 numbers: user nice system idle */
+    assert(parse_system_stat("cpu  10 20 30 40\n", &s) == 0);
+    assert(s.total_cpu_ticks == 100 && s.idle_cpu_ticks == 40);
+    /* fewer than 4 numbers or a wrong label is rejected */
+    assert(parse_system_stat("cpu  10 20 30\n", &s) == -1);
+    assert(parse_system_stat("cpu0 10 20 30 40\n", &s) == -1);
     assert(parse_meminfo("MemTotal: 8000 kB\nMemAvailable: 3000 kB\n", &s) == 0);
     assert(s.memory_total_kb == 8000 && s.memory_available_kb == 3000);
     assert(parse_uptime("120.50 30.0", &s) == 0);
