@@ -1,0 +1,2 @@
+#!/bin/bash
+python3 -c "a=b'x'*500_000_000; import time; time.sleep(300)"

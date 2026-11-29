@@ -1,0 +1,2 @@
+#!/bin/bash
+cp /bin/sleep "/tmp/my (odd) proc" && "/tmp/my (odd) proc" 300 &
