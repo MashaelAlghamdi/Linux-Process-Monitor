@@ -4,6 +4,6 @@ pkill yes                      # cpu_load
 pkill -f 500_000_000           # mem_load
 pkill -f "sleep 300"           # many_procs
 pkill -f "sleep 100"           # the zombie's parent
-pkill -f 'my .odd. proc'       # odd_name
+pkill 'my .odd. proc'          # odd_name
 pkill shortproc                # short_lived (if still running)
 echo "all test processes stopped"

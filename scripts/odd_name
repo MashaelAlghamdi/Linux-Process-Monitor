@@ -1,2 +1,2 @@
 #!/bin/bash
-cp /bin/sleep "/tmp/my (odd) proc" && "/tmp/my (odd) proc" 300 &
+gcc -o "/tmp/my (odd) proc" scripts/nap.c && "/tmp/my (odd) proc" 300 &

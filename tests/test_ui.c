@@ -39,10 +39,10 @@ static void build_mock(void) {
     set(6, 3100, 980, "Firefox-Web",         'D', 1000, 17.3, 1,  9.9, 1);
     set(7, 4000,   1, "zombie\nproc",        'Z', 1000,  0.0, 0,  0.0, 0);
     /* command lines */
-    snprintf(proc[0].cmdline, sizeof(proc[0].cmdline), "sbin/init splash");
-    snprintf(proc[3].cmdline, sizeof(proc[3].cmdline), "usr/bin/my-test --flag \"a b\"");
-    snprintf(proc[4].cmdline, sizeof(proc[4].cmdline), 
-      "usr/lib/firefox/firefox --new-window https://example.org");
+    snprintf(procs[0].cmdline, sizeof(procs[0].cmdline), "/sbin/init splash");
+    snprintf(procs[3].cmdline, sizeof(procs[3].cmdline), "/usr/bin/my-test --flag \"a b\"");
+    snprintf(procs[4].cmdline, sizeof(procs[4].cmdline), 
+      "/usr/lib/firefox/firefox --new-window https://example.org");
     memset(&sys_info, 0, sizeof(sys_info));
     sys_info.memory_total_kb = 8u * 1024 * 1024;
     sys_info.memory_available_kb = 3u * 1024 * 1024;

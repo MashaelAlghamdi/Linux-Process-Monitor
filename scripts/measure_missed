@@ -1,0 +1,10 @@
+#!/bin/bash
+# measure_missed: how many of 100 short programs does procmon see?
+for D in 0.1 0.5 2; do
+    ./procmon -b -d $D -n 20 > out.txt &
+    scripts/short_lived 100
+    wait
+    SEEN=$(grep -w shortproc out.txt | awk '{print $1}' | sort -u | wc -l)
+    echo "every $D seconds: saw $SEEN of 100"
+done
+rm out.txt
