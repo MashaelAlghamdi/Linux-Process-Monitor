@@ -1,0 +1,4 @@
+interval_s,ps_cpu_percent,rss_kb,window_cpu_percent
+0.5,3.00,3660,3.312
+2,0.80,3672,0.680
+5,0.24,3676,0.362

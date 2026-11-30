@@ -22,14 +22,19 @@ Linux-Process-Monitor/
 │   └── main.c           # Connects all modules
 ├── tests/               # One test program per task
 ├── scripts/             # Load generators and test helpers
-├── docs/                # Design, test plan, test results, demo script, diagram, screenshots
+├── docs/                # Architecture diagram, /proc field reference, test plan, test results, screenshots, results data
 ├── Makefile
 └── README.md
 ```
 
 ## Requirements
 
-Linux (tested on Ubuntu), GCC and make.
+* Linux with `/proc` (tested on Ubuntu 22.04 and 24.04)
+* GCC and make (`sudo apt install build-essential`)
+* Optional, only for drawing the refresh time graph: Python 3 and matplotlib (`sudo apt install python3-matplotlib`)
+* Optional, only for the permission test: `sudo` rights, inside a virtual machine
+
+No other libraries or configuration files are needed. procmon reads its input live from `/proc`; the load scripts below create the test situations.
 
 ## How to Build and Run
 
@@ -59,7 +64,7 @@ Note that when procmon runs outside a terminal, it resorts to plain text mode.
 | `u` | Filter by user or UID |
 | `s` | Filter by state (for example `R`, `S`, `Z`) |
 | `x` | Clear all filters |
-| `f` | Switch NAME column between the process name and the full command line
+| `f` | Switch NAME column between the process name and the full command line |
 | Arrow keys | Scroll |
 | `q` or `Ctrl+C` | Quit |
 
@@ -75,7 +80,41 @@ To remove the built files, run `make clean`.
 
 ## Load Scripts
 
-The scripts in `scripts/` set up the environments for the tests and for the demo. Run them in a new terminal window while `./procmon` is running.
+The scripts in `scripts/` set up the environments for the tests and for the demo. Run them in a new terminal window while `./procmon` is running. Make them executable first with `chmod +x scripts/*`.
+
+| Script | What it does |
+|---|---|
+| `cpu_load` | Starts one CPU heavy process (`yes > /dev/null`) |
+| `mem_load` | Starts a Python process holding about 500 MB of memory |
+| `many_procs N` | Starts N sleeping processes (`sleep 300`) |
+| `zombie` | Creates a zombie process (state Z) |
+| `odd_name` | Starts a process named `my (odd) proc` (spaces and brackets in the name) |
+| `short_lived N` | Starts N programs that each live 0.05 s |
+| `nap.c` | Small helper program compiled by `odd_name` and `short_lived` |
+| `stop_all` | Stops everything the scripts above started |
+
+## Test and Measurement Scripts
+
+| Script | What it does |
+|---|---|
+| `stability_test.sh [MINUTES] [INTERVAL]` | Runs procmon for a long time under load (default 10 min at 0.5 s) and reports PASS or FAIL. `--load-only` starts only the load |
+| `measure_missed` | Counts how many of 100 short lived programs procmon sees at 0.1, 0.5 and 2 s |
+| `measure_overhead.sh [WARMUP]` | Measures procmon's own CPU and memory at 0.5, 2 and 5 s; saves `docs/results/overhead.csv` |
+| `measure_refresh_time.sh [REPEAT]` | Times one refresh with 0, 100, 500 and 1000 extra processes; saves `docs/results/refresh_time.csv` |
+| `plot_refresh_time.py` | Draws `docs/results/refresh_time.png` from the CSV (needs matplotlib) |
+| `permission_test.sh [USER]` | Run with `sudo`, inside a VM only. Remounts `/proc` with `hidepid=1`, checks that procmon skips unreadable processes, then restores `/proc` |
+
+Note: the two `measure_*.sh` scripts overwrite the files in `docs/results/`, which hold the values used in the report.
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| `docs/architecture.png` (`.drawio` source) | Module and data flow diagram |
+| `docs/proc_fields.md` | Every `/proc` field procmon reads, with units and sources |
+| `docs/test_plan.md` | The 23 normal, edge and error test scenarios |
+| `docs/test_results.md` | Results of each test, with the screenshots `docs/image*.png` |
+| `docs/results/` | Measurement data used in the report |
 
 ## Notes and Limitations
 
